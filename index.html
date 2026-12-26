@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Workforce assistant</title>
+<meta name="claude:search" content="A phone-first crew scheduling app that can match phone numbers from exported contacts, for a night shift and a morning shift. The person makes the shift list, texts each worker from their own phone, marks replies, fills gaps from reserves, takes attendance and sees days worked over two weeks. White, black and concrete grey with a safety yellow action card and a board of numbered spots. Also a shift roster, crew planner or staff attendance tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workforce">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--hot:#ffe600;--bg:#fff;--ink:#111;--mid:#5b5b57;--slab:#d8d8d4;--soft:#efefec;--line:#c4c4bf;--bad:#a8200d;}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--ink:#f4f4f0;--mid:#b3b3ac;--slab:#30302e;--soft:#252523;--line:#474743;--bad:#ff9a86;}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+h1{font-size:18px;font-weight:700;margin:0}h2{font-size:20px;font-weight:700;margin:28px 0 8px}p{margin:6px 0}small,.sm{font-size:14px;color:var(--mid)}
+button,.btn{font:inherit;font-weight:500;line-height:1.2;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+button:disabled{opacity:.4}.pri{background:var(--ink);color:var(--bg)}.bare{border-color:transparent;background:none}
+:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}
+input,select,textarea{font:inherit;line-height:1.3;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;min-height:44px;padding:8px 10px;width:100%}
+input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--ink);flex:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.seg{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;padding-inline:8px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>header{padding-top:env(safe-area-inset-top,0px)}#install{background:#ffe600;color:#111;padding:16px;margin:12px 16px;border-radius:4px}#install ol{margin:8px 0;padding-left:20px}</style></head><body>
+<style>
+header .row{min-height:60px;justify-content:space-between}
+.slab{background:var(--slab);padding-block:16px 20px}
+.count{font-size:46px;font-weight:700;line-height:1;margin:18px 0 4px;letter-spacing:-.02em}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:14px 0 8px}
+.board i{aspect-ratio:1;border:1.5px dashed var(--mid);display:grid;place-items:center;font:500 13px/1 "Hanken Grotesk",sans-serif;border-radius:2px}
+.board .new{border-style:solid;background:var(--bg)}.board .asked{border:1.5px solid var(--ink);background:linear-gradient(135deg,var(--ink) 0 26%,var(--bg) 26%)}.board .yes{background:var(--ink);color:var(--bg);border:0}.board .none{border:2px solid var(--bad);color:var(--bad);background:var(--bg)}
+.key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px}
+.next{background:var(--hot);color:#111;padding:16px;border-radius:4px;margin-top:16px}.next h2{margin:0;font-size:24px;line-height:1.1}.next blockquote{margin:10px 0;padding:10px 12px;background:#fff;border-radius:4px;font-size:15px}.next button,.next .btn{background:none;color:#111;border-color:#111}.next .pri{background:#111;color:#fff}.next small{color:#333}
+.p{border-top:1px solid var(--line);padding:8px 0}.p>.row{flex-wrap:nowrap}.nm{border:0;background:none;padding:4px 0;flex:1;justify-content:flex-start;text-align:start;display:block}.nm b{display:block;font-weight:500}.nm span{font-size:14px;color:var(--mid)}.p .act{padding-inline:12px}.board i{overflow:hidden}.times input{padding-inline:6px}nav button{font-size:15px}.next .btn,.next button{padding-inline:10px}.more{padding:8px 0 10px}
+.warn{color:var(--bad)}.note{background:var(--soft);padding:12px;border-radius:4px;margin:12px 0}
+.at{border-top:1px solid var(--line);padding:12px 0}.at .seg{margin-top:8px}.times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.times label{font-size:14px}.times div{display:flex;gap:4px}.times button{padding-inline:10px}.idl{display:flex;gap:8px;align-items:center;min-height:44px}
+.d{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding:10px 0;align-items:center}.d strong{font-size:24px;line-height:1}.d div{grid-column:1/-1;display:grid;grid-template-columns:repeat(14,1fr);gap:3px}.d i{height:18px;background:var(--soft);font:500 13px/18px "Hanken Grotesk",sans-serif;text-align:center;color:var(--mid);border-radius:2px}.d .on{background:var(--ink);color:var(--bg)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}nav .w{display:grid;grid-template-columns:repeat(4,1fr);padding:0}nav button{border:0;border-radius:0;min-height:58px;padding:4px}nav [aria-current=page]{box-shadow:inset 0 5px var(--hot);font-weight:700}
+dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 12px}dialog label{display:block;margin-top:12px;font-size:15px}dialog .idl{margin-top:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:4px;z-index:3}#toast:empty{display:none}
+</style>
+<script>
+(()=>{const K='workforce:';const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+const all=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(K))d[k.slice(K.length)]=JSON.parse(localStorage.getItem(k))}return d};
+const subs=new Set,fire=()=>setTimeout(()=>subs.forEach(f=>f()));
+const put=(p,v)=>{try{localStorage.setItem(K+p,JSON.stringify(v))}catch(e){throw{code:'quota_exceeded'}}fire()};
+const snap=(id,v)=>({id,exists:v!==undefined,data:()=>v&&JSON.parse(JSON.stringify(v)),metadata:{fromCache:false}});
+const get=p=>{const s=localStorage.getItem(K+p);return s?JSON.parse(s):undefined};
+const doc=p=>({id:p.split('/').pop(),set:async v=>put(p,v),update:async v=>{const o=get(p);if(!o)throw{code:'invalid_argument'};put(p,merge(o,v))},delete:async()=>{localStorage.removeItem(K+p);fire()},
+onSnapshot:f=>{const g=()=>f(snap(p.split('/').pop(),get(p)));subs.add(g);setTimeout(g)}});
+const col=(c,o={})=>({doc:id=>doc(c+'/'+(id||Date.now().toString(36)+Math.random().toString(36).slice(2,8))),orderBy:(f,dir)=>col(c,{...o,f,dir}),limit:l=>col(c,{...o,l}),
+onSnapshot:fn=>{const g=()=>{let r=Object.entries(all()).filter(([k])=>k.startsWith(c+'/'));if(o.f)r.sort((a,b)=>String(a[1][o.f]).localeCompare(String(b[1][o.f]))*(o.dir==='desc'?-1:1));if(o.l)r=r.slice(0,o.l);fn({docs:r.map(([k,v])=>snap(k.split('/')[1],v)),empty:!r.length,metadata:{fromCache:false}})};subs.add(g);setTimeout(g)}});
+window.claude={use:async()=>{localStorage.setItem('wf-test','1');return{doc,collection:col}}};
+window.backup={make:()=>JSON.stringify({app:'workforce',data:all()}),
+load:t=>{const j=JSON.parse(t);if(j.app!=='workforce'||!j.data)throw 0;const ok=Object.entries(j.data).filter(([k])=>/^(workers|shifts|settings)\/[\w.~:@+-]+$/.test(k));if(!ok.length)throw 0;Object.keys(all()).forEach(k=>localStorage.removeItem(K+k));ok.forEach(([k,v])=>localStorage.setItem(K+k,JSON.stringify(v)))}};
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+addEventListener('DOMContentLoaded',()=>{const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!installed&&/iPhone|iPad|Android/.test(navigator.userAgent)){const d=document.createElement('div');d.id='install';d.innerHTML=/Android/.test(navigator.userAgent)?'<b>Put this app on your phone first</b><ol><li>Tap the ⋮ menu</li><li>Tap <b>Add to Home screen</b></li><li>Open it from the new icon</li></ol>':'<b>Put this app on your phone first</b><ol><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button (square with an arrow)</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Close this and open the new <b>Workforce</b> icon</li></ol>';document.querySelector('header').after(d)}})})();
+</script>
+<header class="w"><div class="row"><h1>Workforce assistant</h1><button class="bare" id="gear">Settings</button></div></header>
+<main id="main"><div class="w note">Opening your crew…</div></main>
+<nav aria-label="Main"><div class="w" id="tabs"></div></nav>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+{
+/*PURE*/
+// Alberta stays on UTC-6 all year, so shift dates never depend on where the phone is.
+const H=36e5,edm=t=>new Date(t-6*H),iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>iso(new Date(Date.parse(s+'T00:00Z')+n*864e5));
+const HOURS={night:['20:30','05:30','8:30 PM','5:30 AM'],morning:['03:30','12:30','3:30 AM','12:30 PM']};
+const endAt=(d,g)=>Date.parse((g==='night'?addD(d,1):d)+'T'+HOURS[g][1]+'Z')+6*H;
+const nextDate=(g,now)=>{let d=addD(iso(edm(now)),-1);while(endAt(d,g)<=now)d=addD(d,1);return d};
+const counts=a=>!!a&&a.st==='worked'&&!!a.id;
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rivalKey=(d,g)=>g==='night'?addD(d,1)+'_morning':addD(d,-1)+'_night';
+const busy=(sh,d,g,id)=>sh[rivalKey(d,g)]?.r?.[id]?.s==='in';
+const free=(w,sh,d,g)=>w&&w.active!==false&&!(w.off&&w.off>=d)&&!busy(sh,d,g,w.id);
+function stats(sh,id,d){let n=0,last='',sel=0;const from=addD(d,-14);for(const k in sh){const x=sh[k];if(x.date>=d)continue;if(counts(x.a?.[id])){if(x.date>=from)n++;if(x.date>last)last=x.date}if(x.date>=from&&x.r?.[id]?.s==='in')sel++}return{n,last,sel}}
+function pick(ws,sh,d,g,need){
+  const ok=ws.filter(w=>w.group===g&&free(w,sh,d,g)),core=ok.filter(w=>w.core).sort((a,b)=>a.name.localeCompare(b.name));
+  const rot=ok.filter(w=>!w.core).map(w=>({w,...stats(sh,w.id,d)})).sort((a,b)=>a.n-b.n||a.last.localeCompare(b.last)||a.sel-b.sel||hash(d+a.w.id)-hash(d+b.w.id));
+  const r={};core.forEach(w=>r[w.id]={s:'in',c:'new',n:0,why:'Core worker, picked first'});
+  const open=Math.max(0,need-core.length);
+  rot.forEach((x,i)=>r[x.w.id]={s:i<open?'in':'res',c:'new',n:0,rank:i<open?0:i-open+1,why:`Rotation: ${x.n} ${x.n===1?'day':'days'} worked in the last 14, last worked ${x.last||'never'}`});
+  return r}
+const inIds=s=>Object.keys(s.r||{}).filter(i=>s.r[i].s==='in');
+/** Moves reserves in, in order, until the spots are full. Returns only what changed. */
+function fill(s,W,sh){const ch={};let n=inIds(s).length;
+  for(const id of Object.keys(s.r).filter(i=>s.r[i].s==='res').sort((a,b)=>s.r[a].rank-s.r[b].rank)){if(n>=s.need)break;if(!free(W[id],sh,s.date,s.group))continue;ch[id]={s:'in',c:'new',n:0,rep:true};n++}
+  return ch}
+const PERIOD0='2026-12-14';
+const period=d=>addD(PERIOD0,Math.floor((Date.parse(d)-Date.parse(PERIOD0))/864e5/14)*14);
+// Contacts: an iPhone .vcf export, or "name, phone" lines.
+const ten=x=>{const n=String(x).replace(/\D/g,'');return n.length===10?n:n.length===11&&n[0]==='1'?n.slice(1):''};
+function contacts(t){const out=[],seen=new Set,put=(n,p)=>{p=ten(p);n=n.replace(/\\([,;\\])/g,'$1').trim();if(n&&p&&!seen.has(n+p)){seen.add(n+p);out.push({n,p})}};
+  t=t.replace(/\r?\n[ \t]/g,'');const rest=t.replace(/BEGIN:VCARD[\s\S]*?END:VCARD/gi,c=>{let n=(c.match(/^(?:[\w-]+\.)?FN[^:\n]*:(.*)$/im)||[])[1]||'';if(!n.trim())n=((c.match(/^(?:[\w-]+\.)?N(?:;[^:\n]*)?:(.*)$/im)||[])[1]||'').split(';').slice(0,2).reverse().join(' ');for(const m of c.matchAll(/^(?:[\w-]+\.)?TEL[^:\n]*:(.*)$/gim))put(n,m[1].replace(/^tel:/i,''));return''});
+  for(const l of rest.split('\n')){const m=l.match(/^\s*"?([^",\t]*?)"?\s*[,\t]\s*"?([+()\d][\d\s().-]*)"?/);if(m)put(m[1],m[2])}return out}
+const words=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+const near=(a,b)=>{if(a===b)return 1;if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>1)return 0;let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return d[b.length]<=1?.8:0};
+/** sure only when every word of the name is the same and nobody else fits it. */
+function matchUp(ws,cs){const same=(a,b)=>words(a).sort().join(' ')===words(b).sort().join(' ');
+  return ws.map(w=>{const a=words(w.name),o=cs.map(c=>{const b=words(c.n);return{...c,x:same(w.name,c.n)?2:a.reduce((s,q)=>s+Math.max(0,...b.map(z=>near(q,z))),0)/Math.max(a.length,b.length,1)}}).filter(c=>c.x>=.4).sort((p,q)=>q.x-p.x||p.n.localeCompare(q.n)).slice(0,6);
+    return{w,o,sure:o[0]?.x===2&&o[1]?.x!==2&&ws.filter(z=>same(z.name,w.name)).length===1}}).sort((p,q)=>p.sure-q.sure||q.o.length-p.o.length||p.w.name.localeCompare(q.w.name))}
+/*END*/
+const $=q=>document.querySelector(q),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+const nice=(d,o={weekday:'short',month:'short',day:'numeric'})=>new Date(d+'T12:00Z').toLocaleDateString('en-CA',{...o,timeZone:'UTC'});
+const clock=t=>edm(t).toISOString().slice(11,16);
+const DEF={need:{night:30,morning:30},ask:'Hi {name}, can you work {date}, {start} to {end}? Please reply YES or NO.',again:'Hi {name}, just checking: can you work {date}, {start} to {end}? Please reply YES or NO.',rep:'Hi {name}, a spot opened up on {date}, {start} to {end}. Can you work it? Please reply YES or NO.'};
+let S={tab:'today',g:'night',d:'',open:'',q:'',wg:'night',per:'',draft:null},db=null,W={},SH={},C=DEF,live={w:false,s:false},gone='',late=false,dirty=false;
+const key=()=>S.d+'_'+S.g,cur=()=>SH[key()],go=g=>{S.g=g;S.d=nextDate(g,Date.now());S.open=''};
+go('night');S.per=period(S.d);
+let tt;const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',4500)};
+
+// Saving: one write at a time, shown at once, redrawn from the store when all are done.
+let q=Promise.resolve(),pend=0;const held={};
+const save=(path,how,data)=>{pend++;q=q.then(()=>how==='delete'?db.doc(path).delete():db.doc(path)[how](data)).catch(e=>toast(e?.code==='invalid_argument'?'Not saved. This account can only view.':e?.code==='quota_exceeded'?'Not saved. Storage is full.':'Not saved. Check your signal and try again.')).finally(()=>{if(!--pend)for(const k in held){const f=held[k];delete held[k];f()}});return q};
+const take=(k,f)=>{if(pend)held[k]=f;else f()};
+const patch=(p,line)=>{const s=cur();if(line)p={...p,log:[{t:Date.now(),x:line},...(s.log||[])].slice(0,120)};SH[key()]=merge(s,p);save('shifts/'+key(),'update',p);draw()};
+
+const msg=(w,e)=>(e.n?C.again:e.rep?C.rep:C.ask).replace('{name}',w.name.split(' ')[0]).replace('{date}',nice(S.d,{weekday:'long',month:'short',day:'numeric'})).replace('{start}',HOURS[S.g][2]).replace('{end}',HOURS[S.g][3]);
+const tel=p=>'+1'+String(p).replace(/\D/g,'').slice(-10),show=p=>{const n=String(p||'').replace(/\D/g,'').slice(-10);return n.length===10?`${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6)}`:p||'no number'};
+const sms=(w,e)=>`sms:${tel(w.phone)}?&body=${encodeURIComponent(msg(w,e))}`;
+const canText=w=>!w.noText&&!!w.phone;
+const LAB={new:'Not texted yet',asked:'Texted, waiting',yes:'Said yes',no:'Said no',none:'No answer'};
+const matches=cs=>matchUp(Object.values(W).filter(w=>!w.phone&&w.active!==false),cs||[]);
+const by=(a,b)=>(W[a]?.name||'').localeCompare(W[b]?.name||'');
+const who=id=>W[id]||{id,name:'Deleted worker',phone:'',noText:true};
+const seg=(act,val,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-do="${act}" data-v="${v}" aria-pressed="${v===val}">${l}</button>`).join('')}</div>`;
+const picker=()=>`${seg('g',S.g,[['night','Night'],['morning','Morning']])}<div class="row" style="margin-top:8px"><button data-do="day" data-v="-1" aria-label="Day before">‹</button><div class="grow" style="text-align:center"><b>${nice(S.d)}</b><br><small>${HOURS[S.g][2]} to ${HOURS[S.g][3]}</small></div><button data-do="day" data-v="1" aria-label="Day after">›</button></div>`;
+
+function person(id,s){const w=who(id),e=s.r[id],o=S.open===id,isIn=e.s==='in';
+  const sub=e.s==='res'?`Reserve ${e.rank}`:e.s==='out'?(e.c==='no'?'Said no':'Taken off'):LAB[e.c]+(e.rep?', replacement':'')+(e.c==='asked'&&e.n>1?` (${e.n-1} reminder${e.n>2?'s':''})`:'');
+  const quick=isIn&&(e.c==='asked'||e.c==='none')?`<button class="act" data-do="yes" data-id="${id}">Yes</button><button class="act" data-do="no" data-id="${id}">No</button>`:'';
+  return `<div class="p"><div class="row"><button class="nm" data-do="open" data-id="${id}" aria-expanded="${o}"><b>${esc(w.name)}</b><span class="${e.c==='none'&&isIn?'warn':''}">${sub}</span></button>${quick}</div>${o?`<div class="more"><p class="sm">${esc(show(w.phone))}${w.phone&&w.noText?' · has not agreed to texts, so call':''}<br>${esc(e.why||'Added by hand')}</p><div class="row">${isIn?`${!canText(w)?'':`<a class="btn" href="${esc(sms(w,e))}">Open text</a><button data-do="sent" data-id="${id}">${e.n?'Reminder sent':'Mark sent'}</button>`}${e.c!=='yes'?`<button data-do="yes" data-id="${id}">Yes</button>`:''}<button data-do="no" data-id="${id}">No</button>${e.n?`<button data-do="none" data-id="${id}">No answer</button>`:''}<button data-do="off" data-id="${id}">Take off list</button>`:`<button data-do="in" data-id="${id}">Put on the list</button>`}</div></div>`:''}</div>`}
+
+function today(){const s=cur();let h=`<div class="slab"><div class="w">${picker()}`;
+  if(!s){const n=Object.values(W).filter(w=>w.group===S.g&&free(w,SH,S.d,S.g)).length;
+    return h+`<div class="count">No list yet</div><p>${n} ${S.g} workers are available for ${C.need[S.g]} spots.</p><button class="pri" data-do="make" ${n&&live.s&&live.w?'':'disabled'}>Make the list</button>${n?'':`<p>Add ${S.g} workers first, in the Workers tab.</p>`}</div></div>`}
+  const ids=inIds(s).sort(by),c=k=>ids.filter(i=>s.r[i].c===k),yes=c('yes').length,over=ids.length-s.need;
+  const ord=['yes','asked','new','none'].flatMap(c);
+  const ini=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  h+=`<div class="count">${yes} of ${s.need} said yes</div><div class="board" aria-hidden="true">${Array.from({length:Math.max(s.need,ord.length)},(_,i)=>ord[i]?`<i class="${s.r[ord[i]].c}">${s.r[ord[i]].c==='asked'?'':esc(ini(who(ord[i]).name))}</i>`:'<i></i>').join('')}</div><div class="key"><span>${c('asked').length} waiting for a reply</span><span>${c('new').length} to text</span><span>${c('none').length} no answer</span></div>`;
+  const res=Object.keys(s.r).filter(i=>s.r[i].s==='res').sort((a,b)=>s.r[a].rank-s.r[b].rank),out=Object.keys(s.r).filter(i=>s.r[i].s==='out').sort(by);
+  if(over>0)h+=`<div class="next"><h2>${ids.length} people for ${s.need} spots</h2><p>Take ${over} off the list before you text anyone.</p></div>`;
+  else{const todo=c('new').filter(i=>canText(who(i))).sort((a,b)=>(s.r[b].rep?1:0)-(s.r[a].rep?1:0)||by(a,b)),id=todo[0];
+    if(id){const w=who(id),e=s.r[id];h+=`<div class="next"><small>${e.rep?'Replacement to text':'Next to text'}, ${todo.length} left</small><h2>${esc(w.name)}</h2><small>${esc(show(w.phone))}</small><blockquote>${esc(msg(w,e))}</blockquote><div class="row"><a class="btn pri grow" href="${esc(sms(w,e))}">Open text</a><button class="grow" data-do="sent" data-id="${id}">Sent, next</button><button data-do="copy" data-id="${id}">Copy</button></div></div>`}
+    else if(yes>=s.need)h+=`<div class="next"><h2>Shift is full</h2><p>All ${s.need} people said yes.</p></div>`}
+  const cant=c('new').filter(i=>!canText(who(i))).length;if(cant)h+=`<p><b>${cant} can’t be texted yet.</b> They need a phone number and an OK to get texts. Fix it in Workers, or call them.</p>`;
+  if(over<0)h+=`<p class="warn"><b>Short ${-over} ${over===-1?'person':'people'}.</b> No reserves left. Add someone below.</p>`;
+  h+=`</div></div><div class="w"><h2>On the list</h2>${ids.map(i=>person(i,s)).join('')}<button style="margin-top:12px" data-do="add">Add someone</button><h2>Reserves</h2>${res.map(i=>person(i,s)).join('')||'<p class="sm">None left.</p>'}`;
+  if(out.length)h+=`<h2>Not working</h2>${out.map(i=>person(i,s)).join('')}`;
+  return h+`<h2>What changed</h2>${(s.log||[]).slice(0,30).map(l=>`<p class="sm">${nice(iso(edm(l.t)),{month:'short',day:'numeric'})} ${clock(l.t)} · ${esc(l.x)}</p>`).join('')}<p style="margin-top:20px"><button data-do="clear">Clear this shift and start again</button></p></div>`}
+
+const gap=(a,b)=>((+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3))+1440)%1440;
+function attend(){const s=cur();let h=`<div class="slab"><div class="w">${picker()}`;if(!s)return h+`<div class="count">No list yet</div><p>Make the list in the Today tab first.</p></div></div>`;
+  const ids=[...new Set([...inIds(s),...Object.keys(s.a||{})])].sort(by),done=ids.filter(i=>s.a?.[i]?.st).length,n=ids.filter(i=>counts(s.a?.[i])).length;
+  return h+`<div class="count">${n} worked</div><p>${done} of ${ids.length} people marked. A day counts once they are marked Worked and their ID is checked.</p></div></div><div class="w">${ids.map(i=>{const a=s.a?.[i]||{},t=(k,l)=>`<label>${l}<div><input type="time" id="${k}-${i}" data-t="${k}" data-id="${i}" value="${esc(a[k])}"><button data-do="stamp" data-v="${k}" data-id="${i}" aria-label="${l} now">Now</button></div></label>`;
+    const w=[a.st==='worked'&&!a.id&&'Not counted yet: check their ID.',(a.st==='worked'||a.st==='partial')&&(!a.bi||!a.bo)&&'Bag time missing.',a.bi&&a.bo&&(gap(a.bi,a.bo)>720||a.bi===a.bo)&&'Check the bag times.'].filter(Boolean).join(' ');
+    return `<div class="at"><div class="row" style="flex-wrap:nowrap"><b class="grow">${esc(who(i).name)}</b><label class="idl"><input type="checkbox" id="id-${i}" data-ck="${i}" ${a.id?'checked':''}>ID checked</label></div>${seg('st" data-id="'+i,a.st||'',[['worked','Worked'],['partial','Partial'],['absent','Absent']])}${a.st==='absent'?'':`<div class="times">${t('bi','Bag in')}${t('bo','Bag out')}</div>`}${w?`<p class="sm warn">${w}</p>`:''}</div>`}).join('')}<p style="margin-top:12px"><button data-do="walk">Add someone who showed up</button></p></div>`}
+
+function dayRows(){const e=addD(S.per,13),x=Object.values(SH).filter(s=>s.date>=S.per&&s.date<=e);
+  return Object.values(W).map(w=>{const days=new Set,chk=[];for(const s of x){const a=s.a?.[w.id];if(counts(a))days.add(s.date);else if(a?.st==='worked')chk.push(nice(s.date)+': ID not checked');else if(a?.st==='partial')chk.push(nice(s.date)+': partial shift');else if(!a?.st&&s.r?.[w.id]?.s==='in'&&endAt(s.date,s.group)<Date.now())chk.push(nice(s.date)+': not marked')}return{w,days,chk}}).filter(r=>r.w.active!==false||r.days.size).sort((a,b)=>b.days.size-a.days.size||a.w.name.localeCompare(b.w.name))}
+const match=n=>n.toLowerCase().includes(S.q.toLowerCase());
+const dayList=()=>dayRows().filter(r=>match(r.w.name)).map(r=>`<div class="d"><b>${esc(r.w.name)} <small>${r.w.group}</small></b><strong>${r.days.size}</strong><div aria-hidden="true">${Array.from({length:14},(_,i)=>{const d=addD(S.per,i);return `<i class="${r.days.has(d)?'on':''}">${+d.slice(8)}</i>`}).join('')}</div>${r.chk.length?`<small class="warn" style="grid-column:1/-1">Check ${esc(r.chk.slice(0,3).join('; '))}${r.chk.length>3?` and ${r.chk.length-3} more`:''}</small>`:''}</div>`).join('')||'<p>No workers match.</p>';
+function days(){const t=dayRows().reduce((n,r)=>n+r.days.size,0);return `<div class="slab"><div class="w"><div class="row"><button data-do="per" data-v="-14" aria-label="Earlier two weeks">‹</button><b class="grow" style="text-align:center">${nice(S.per,{month:'short',day:'numeric'})} to ${nice(addD(S.per,13),{month:'short',day:'numeric'})}</b><button data-do="per" data-v="14" aria-label="Later two weeks">›</button></div><div class="count">${t} days worked</div><p>Everyone added together. A night shift counts on the day it starts.</p><button data-do="csv">Copy for Excel</button></div></div><div class="w"><p><input id="q" type="search" placeholder="Find a name" aria-label="Find a name" value="${esc(S.q)}"></p><div id="list">${dayList()}</div></div>`}
+
+const workList=()=>Object.values(W).filter(w=>w.group===S.wg&&match(w.name+show(w.phone))).sort((a,b)=>a.name.localeCompare(b.name)).map(w=>`<div class="p"><div class="row"><button class="nm" data-do="edit" data-id="${w.id}"><b>${esc(w.name)}</b><span>${w.core?'Core':'Rotation'} · ${esc(show(w.phone))}${w.active===false?' · inactive':w.off?` · off until ${nice(w.off)}`:''}</span></button><button class="act" data-do="edit" data-id="${w.id}">Edit</button></div></div>`).join('')||'<p>No workers here yet.</p>';
+function workers(){const l=Object.values(W).filter(w=>w.group===S.wg&&w.active!==false);return `<div class="slab"><div class="w">${seg('wg',S.wg,[['night','Night'],['morning','Morning']])}<div class="count">${l.length} workers</div><p>${l.filter(w=>w.core).length} core, picked first. ${l.filter(w=>!w.core).length} rotation, picked by who has worked least lately.</p><div class="row"><button class="pri" data-do="edit" data-id="">Add worker</button><button data-do="bulk">Paste a list</button><button data-do="contacts">Add phone numbers</button></div>${l.some(w=>!w.phone)?`<p><b>${l.filter(w=>!w.phone).length} have no phone number yet.</b></p>`:''}</div></div><div class="w"><p><input id="q" type="search" placeholder="Find a name or number" aria-label="Find a name or number" value="${esc(S.q)}"></p><div id="list">${workList()}</div></div>`}
+
+const TABS={today:['Today',today],attend:['Attendance',attend],days:['Days',days],work:['Workers',workers]};
+function draw(){const f=document.activeElement;if(f&&f.matches('#main input:not([type=checkbox])')){dirty=true;return}dirty=false;
+  $('#tabs').innerHTML=Object.entries(TABS).map(([k,[l]])=>`<button data-do="tab" data-v="${k}" ${k===S.tab?'aria-current="page"':''}>${l}</button>`).join('');
+  if(gone){$('#main').innerHTML=`<div class="w note">${esc(gone)}</div>`;return}
+  if(!live.w||!live.s){$('#main').innerHTML=`<div class="w note">${late?'Your crew is taking a while to load. Check your signal; this will open by itself.':'Opening your crew…'}</div>`;return}
+  const demo=Object.keys(W).some(i=>i.startsWith('demo-'));
+  $('#main').innerHTML=(demo?'<p class="w sm" style="margin-block:0 10px">Practice crew. These names and numbers are made up.</p>':'')+TABS[S.tab][1]()}
+
+function form(kind,id=''){const d=$('#dlg'),f=(n,l,v,x='')=>`<label>${l}<input id="f-${n}" name="${n}" value="${esc(v)}" ${x}></label>`,ck=(n,l,on)=>`<label class="idl"><input type="checkbox" id="f-${n}" name="${n}" ${on?'checked':''}>${l}</label>`,end=(l='Save')=>`<div class="row" style="margin-top:18px"><button class="pri grow">${l}</button><button type="button" data-do="close">Cancel</button></div>`;let h='';
+  if(kind==='edit'){const w=W[id]||{group:S.wg};h=`<h2>${id?'Edit worker':'Add worker'}</h2>${f('name','Full name',w.name,'required')}${f('phone','Phone number',w.phone?show(w.phone):'','type="tel"')}<label>Shift<select id="f-group" name="group">${['night','morning'].map(g=>`<option value="${g}" ${w.group===g?'selected':''}>${g==='night'?'Night':'Morning'}</option>`).join('')}</select></label>${ck('core','Core worker, picked first',w.core)}${ck('ok','Agreed to get texts',!!id&&!w.noText)}${ck('active','Active',w.active!==false)}${f('off','Off until and including (optional)',w.off,'type="date"')}<label>Notes<textarea id="f-note" name="note" rows="2">${esc(w.note)}</textarea></label><p class="sm">Do not write ID numbers here.</p>${end()}`}
+  if(kind==='bulk')h=`<h2>Paste a list</h2><p>One person per line: name, phone, night or morning, core or rotation.</p><textarea id="f-list" name="list" rows="8" required placeholder="Sam Example, 587-555-0199, night, core"></textarea>${ck('ok','Everyone here agreed to get texts',false)}${end('Add them')}`;
+  if(kind==='contacts')h=`<h2>Add phone numbers</h2><p>On the iPhone: Contacts, make a list of the workers, press and hold the list, Export. Then choose that file here.</p><label>Contacts file<input type="file" id="f-file" accept=".vcf,text/vcard,text/x-vcard,text/csv,text/plain"></label><label>Or paste, one per line: name, phone<textarea id="f-list" name="list" rows="5"></textarea></label><p class="sm">Nothing is saved until you check the matches on the next screen.</p>${end('Find matches')}`;
+  if(kind==='match'){const m=matches(S.con);h=`<h2>Check the matches</h2><p>${m.filter(x=>x.sure).length} names match exactly. For the rest, pick the right contact or leave it as Skip.</p>${m.map(({w,sure,o})=>`<label>${esc(w.name)} <small>${w.group}</small><select id="m-${w.id}" data-m="${w.id}"><option value="">Skip</option>${o.map((c,i)=>`<option value="${c.p}" ${sure&&!i?'selected':''}>${esc(c.n)}, ${show(c.p)}</option>`).join('')}</select></label>`).join('')||'<p>Everyone already has a number.</p>'}${ck('ok','These people agreed to get texts',false)}${end('Save numbers')}`}
+  if(kind==='set')h=`<h2>Settings</h2>${f('n','People needed at night',C.need.night,'type="number" min="1" max="200" required')}${f('m','People needed in the morning',C.need.morning,'type="number" min="1" max="200" required')}<label>First text<textarea id="f-ask" name="ask" rows="3" required>${esc(C.ask)}</textarea></label><label>Reminder<textarea id="f-again" name="again" rows="3" required>${esc(C.again)}</textarea></label><label>Text to a replacement<textarea id="f-rep" name="rep" rows="3" required>${esc(C.rep)}</textarea></label><p><button type="button" data-do="bsave">Save a backup file</button></p><label>Load a backup file (replaces everything on this phone)<input type="file" id="f-backup" accept=".json,application/json"></label><p class="sm">{name}, {date}, {start} and {end} fill in by themselves. New numbers apply to lists you make from now on.</p>${end()}${Object.keys(W).some(i=>i.startsWith('demo-'))?'<p style="margin-top:24px"><button type="button" data-do="wipe">Delete the practice crew and shifts</button></p>':''}`;
+  if(kind==='add'||kind==='walk'){const s=cur(),l=Object.values(W).filter(w=>w.active!==false&&(kind==='walk'?!s.a?.[w.id]&&s.r[w.id]?.s!=='in':s.r[w.id]?.s!=='in')).sort((a,b)=>(b.group===S.g)-(a.group===S.g)||a.name.localeCompare(b.name));h=`<h2>${kind==='add'?'Add someone to the list':'Who showed up?'}</h2><label>Worker<select id="f-who" name="who">${l.map(w=>`<option value="${w.id}">${esc(w.name)} (${w.group})</option>`).join('')}</select></label>${end('Add')}`}
+  d.innerHTML=`<form method="dialog" id="form">${h}</form>`;S.draft={kind,id};if(!d.open)d.showModal()}
+const shut=()=>{S.draft=null;if($('#dlg').open)$('#dlg').close();draw()};
+const putW=(id,w)=>{W[id]={...w,id};save('workers/'+id,'set',w)};
+const newId=()=>db.collection('workers').doc().id;
+
+async function submit(){const {kind,id}=S.draft,v=n=>$('#f-'+n),t=n=>v(n).value.trim();
+  if(kind==='edit'){const ph=t('phone').replace(/\D/g,'').slice(-10);if(ph.length!==10&&t('phone'))return toast('Enter a 10-digit phone number, or leave it empty.');const dup=ph&&Object.values(W).find(w=>w.id!==id&&w.phone===ph);if(dup)return toast(`${dup.name} already has that number.`);
+    putW(id||newId(),{name:t('name'),phone:ph,group:t('group'),core:v('core').checked,noText:!v('ok').checked,active:v('active').checked,off:t('off'),note:t('note')});S.wg=t('group')}
+  if(kind==='bulk'){let n=0;const bad=[],seen=new Set(Object.values(W).map(w=>w.phone));for(const l of t('list').split('\n').filter(x=>x.trim()&&!/full_name/.test(x))){const [name,p='',g='',k='']=l.split(/[,\t]/).map(x=>x.trim().replace(/^"|"$/g,'')),ph=p.replace(/\D/g,'').slice(-10);if(!name||ph.length!==10||!/^(night|morning)$/i.test(g)||seen.has(ph)){bad.push(l);continue}seen.add(ph);n++;putW(newId(),{name,phone:ph,group:g.toLowerCase(),core:/^core$/i.test(k),noText:!v('ok').checked,active:true,off:'',note:''})}
+    toast(`Added ${n}.`+(bad.length?` ${bad.length} left out: check the phone and shift.`:''));if(bad.length){v('list').value=bad.join('\n');draw();return}}
+  if(kind==='contacts'){const f=v('file').files[0];S.con=contacts((f?await f.text():'')+'\n'+t('list'));if(!S.con.length)return toast('No names with phone numbers found in that.');return form('match')}
+  if(kind==='match'){const p=[...document.querySelectorAll('[data-m]')].filter(x=>x.value),used=new Map(Object.values(W).filter(w=>w.phone).map(w=>[w.phone,w.name]));for(const x of p){if(used.has(x.value))return toast(`${show(x.value)} is picked for both ${used.get(x.value)} and ${W[x.dataset.m].name}.`);used.set(x.value,W[x.dataset.m].name)}
+    const ok=v('ok').checked;for(const x of p){const {id:i,...w}=W[x.dataset.m];putW(i,{...w,phone:x.value,noText:!ok})}S.con=null;toast(`Saved ${p.length} numbers.`)}
+  if(kind==='set'){C={need:{night:+t('n'),morning:+t('m')},ask:t('ask'),again:t('again'),rep:t('rep')};save('settings/main','set',C)}
+  if(kind==='add'||kind==='walk'){const i=t('who');if(!i)return shut();shut();return kind==='add'?act.in({id:i}):patch({a:{[i]:{st:'worked',at:Date.now()}}},`${who(i).name} showed up without being on the list`)}
+  shut()}
+
+const mark=(id,e,line)=>patch({r:{[id]:e}},line);
+function leave(id,e,line){const s=cur(),n=merge(s,{r:{[id]:{...e,s:'out'}}}),f=fill(n,W,SH),k=Object.keys(f);patch({r:{[id]:{...e,s:'out'},...f}},line+(k.length?`. ${who(k[0]).name} moves in`:''));toast(k.length?`${who(k[0]).name} is the replacement. Text them next.`:inIds(n).length<s.need?'No reserves left for this spot.':'Taken off.')}
+const setA=(id,p,line)=>patch({a:{[id]:{...p,at:Date.now()}}},line);
+const sure=(b,w)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=w;return false};
+const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Copying is blocked here.'));
+const act={
+  tab(x){S.tab=x.v;S.q='';S.open='';draw();scrollTo(0,0)},g(x){go(x.v);draw()},wg(x){S.wg=x.v;draw()},day(x){S.d=addD(S.d,+x.v);S.open='';draw()},per(x){S.per=addD(S.per,+x.v);draw()},
+  open(x){S.open=S.open===x.id?'':x.id;draw()},
+  make(){if(cur())return;const need=C.need[S.g],r=pick(Object.values(W),SH,S.d,S.g,need),s={date:S.d,group:S.g,need,r,a:{},log:[{t:Date.now(),x:'List made'}]};SH[key()]=s;save('shifts/'+key(),'set',s);draw()},
+  sent(x){const e=cur().r[x.id],n=(e.n||0)+1;mark(x.id,{c:'asked',n},`${who(x.id).name}: ${n>1?'reminder '+(n-1):'text'} sent`)},
+  copy(x){copy(msg(who(x.id),cur().r[x.id]),'Message copied.')},
+  yes(x){mark(x.id,{c:'yes'},`${who(x.id).name} said yes`)},
+  no(x){leave(x.id,{c:'no'},`${who(x.id).name} said no`)},
+  none(x){mark(x.id,{c:'none'},`${who(x.id).name}: no answer`);toast('They keep the spot until you take them off.')},
+  off(x){leave(x.id,{},`${who(x.id).name} taken off`)},
+  in(x){const s=cur(),w=who(x.id);if(busy(SH,S.d,S.g,x.id))return toast(`${w.name} is on the other shift, and the hours overlap.`);if(!free(w,SH,S.d,S.g))return toast(`${w.name} is off or inactive.`);const p={[x.id]:{s:'in',c:'new',n:0,rank:0}};
+    if(inIds(s).length>=s.need){const back=inIds(s).filter(i=>s.r[i].rep&&s.r[i].c==='new'&&s.r[i].rank).pop();if(!back)return toast(`All ${s.need} spots are taken. Take someone off first.`);p[back]={s:'res',rep:false}}
+    patch({r:p},`${w.name} put on the list`)},
+  contacts(){form('contacts')},auto(){const l=Object.values(W).filter(w=>w.active!==false),ok=l.filter(w=>w.phone);copy([['full_name','phone','shift_group','category','sms_consent','consent_note','notes'],...ok.map(w=>[w.name,w.phone,w.group,w.core?'core':'rotation',w.noText?'unknown':'granted',w.noText?'':'Confirmed in the phone version',w.note])].map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'),`Copied ${ok.length} workers.`+(l.length>ok.length?` ${l.length-ok.length} left out: no number.`:''))},
+  async bsave(){const f=new File([backup.make()],'workforce-backup.json',{type:'application/json'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast('Backup saved.')},
+  add(){form('add')},walk(){form('walk')},edit(x){form('edit',x.id)},bulk(){form('bulk')},close:shut,
+  clear(x,b){if(!sure(b,'Tap again to clear it all'))return;save('shifts/'+key(),'delete');delete SH[key()];draw();scrollTo(0,0)},
+  wipe(x,b){if(!sure(b,'Tap again to delete them'))return;for(const i of Object.keys(W))if(i.startsWith('demo-')){delete W[i];save('workers/'+i,'delete')}for(const k of Object.keys(SH)){delete SH[k];save('shifts/'+k,'delete')}shut();toast('Practice crew deleted.')},
+  st(x){const a=cur().a?.[x.id]||{};if(a.st===x.v)return;setA(x.id,{st:x.v},`${who(x.id).name}: ${a.st?a.st+' changed to ':''}${x.v}`)},
+  stamp(x){const o=cur().a?.[x.id]?.[x.v],t=clock(Date.now());setA(x.id,{[x.v]:t},`${who(x.id).name}: ${x.v==='bi'?'bag in':'bag out'} ${o?o+' changed to ':''}${t}`)},
+  csv(){copy([['Name','Shift','Days worked','Dates'],...dayRows().map(r=>[r.w.name,r.w.group,r.days.size,[...r.days].sort().join(' ')])].map(r=>r.map(c=>String(c).replace(/^[=+\-@]/,"'$&")).join('\t')).join('\n'),'Copied. Paste it into Excel.')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)act[b.dataset.do](b.dataset,b)});
+$('#gear').onclick=()=>live.w&&form('set');
+$('#dlg').addEventListener('submit',e=>{e.preventDefault();submit()});$('#dlg').addEventListener('close',()=>{S.draft=null});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#list').innerHTML=S.tab==='days'?dayList():workList()}});
+document.addEventListener('change',async e=>{if(e.target.id==='f-backup'){const f=e.target.files[0];if(!f||!confirm('Replace everything on this phone with this backup?'))return;try{backup.load(await f.text());location.reload()}catch{toast('That is not a Workforce backup file.')}return}const i=e.target.dataset.ck;if(i)setA(i,{id:e.target.checked},`${who(i).name}: ID ${e.target.checked?'checked':'unchecked'}`)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset?.t){const k=t.dataset.t,i=t.dataset.id,o=cur()?.a?.[i]?.[k]||'';if(t.value!==o)setTimeout(()=>setA(i,{[k]:t.value},`${who(i).name}: ${k==='bi'?'bag in':'bag out'} ${o?o+' changed to ':''}${t.value||'removed'}`));else if(dirty)setTimeout(draw)}else if(dirty)setTimeout(draw)});
+
+async function start(old){if(old?.tab){Object.assign(S,old);S.draft=null}draw();
+  window.claude?.hot?.snapshot?.(()=>({...S,form:S.draft&&{...S.draft,v:[...$('#dlg').querySelectorAll('[id]')].filter(x=>'value'in x&&x.type!=='file').map(x=>[x.id,x.type==='checkbox'?x.checked:x.value])}}));
+  const timer=setTimeout(()=>{late=true;if(!live.w||!live.s)draw()},10000);
+  db=await window.claude?.use?.('db');if(!db){clearTimeout(timer);gone='This phone is blocking saving. Turn off Private Browsing and open the app again.';return draw()}
+  const err=()=>{clearTimeout(timer);gone='The connection to your saved crew was lost. Close this page and open it again.';draw()};
+  const ready=()=>{if(live.w&&live.s){clearTimeout(timer);late=false;if(old?.form){const f=old.form;old=null;if(f.kind==='match'&&!S.con)f.kind='contacts';form(f.kind,f.id);f.v.forEach(([i,x])=>{const n=document.getElementById(i);if(n)n.type==='checkbox'?n.checked=x:n.value=x})}}draw()};
+  const sub=(ref,k,f)=>ref.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;take(k,()=>{f(s);if(!s.metadata.fromCache)live[k]=true;ready()})},err);
+  sub(db.collection('workers'),'w',s=>{W=Object.fromEntries(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]))});
+  sub(db.collection('shifts').orderBy('date','desc').limit(180),'s',s=>{SH=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]))});
+  db.doc('settings/main').onSnapshot(s=>take('c',()=>{C=s.exists?merge(DEF,s.data()):DEF;draw()}),()=>{});
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script></body></html>
